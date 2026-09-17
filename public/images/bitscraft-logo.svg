@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 422" role="img" aria-labelledby="title desc">
+  <title id="title">BITSCRAFT</title>
+  <desc id="desc">Synchronizing Human-and-Network</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="27">
+    <path d="M72 32 302 126 72 238" stroke="#009e58"/>
+    <path d="M72 146 302 242 72 348" stroke="#0870b9"/>
+    <path d="M526 88 292 192 526 296" stroke="#a99fc1"/>
+  </g>
+  <text x="300" y="365" text-anchor="middle" fill="#111" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="700" letter-spacing="2">BITSCRAFT</text>
+  <text x="300" y="403" text-anchor="middle" fill="#111" font-family="Georgia,serif" font-size="24">Synchronizing Human-and-Network</text>
+</svg>
