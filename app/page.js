@@ -6,9 +6,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   AudioLines,
+  BatteryCharging,
   Cable,
   Camera,
-  ChevronRight,
+  Search,
+  Pause,
+  Play,
+  ArrowLeft,
+  Database,
   LockKeyhole,
   Mail,
   MapPin,
@@ -16,7 +21,11 @@ import {
   Network,
   Phone,
   RadioTower,
+  Router,
+  Server,
   ShieldCheck,
+  Video,
+  Wifi,
   X,
 } from "lucide-react";
 
@@ -80,7 +89,85 @@ const featuredServices = [
     alt: "Enterprise network switches with neatly connected patch cables",
     tags: ["Switching", "Connectivity", "Scalability"],
   },
+  {
+    number: "07",
+    icon: Server,
+    title: "Data servers",
+    detail: "Powering your critical business operations.",
+    description: "Enterprise-grade server solutions designed for reliable computing, business continuity, scalability and demanding workloads.",
+    image: "/images/infrastructure-hero.png",
+    alt: "Enterprise data center with rack-mounted server infrastructure",
+    tags: ["Enterprise servers", "High availability", "Scalability"],
+  },
 ];
+
+const serviceCount = String(services.length + featuredServices.length).padStart(2, "0");
+
+const manufacturers = {
+  delton: ["Delton", "deltoncables.com"],
+  polycab: ["Polycab", "polycab.com"],
+  finolex: ["Finolex", "finolex.com"],
+  molex: ["Molex", "molex.com"],
+  commscope: ["CommScope", "commscope.com"],
+  dlink: ["D-Link", "dlink.com", "dlink"],
+  honeywell: ["Honeywell", "honeywell.com", "honeywell"],
+  bosch: ["Bosch", "bosch.com", "bosch"],
+  hikvision: ["Hikvision", "hikvision.com"],
+  cisco: ["Cisco", "cisco.com", "cisco"],
+  ruckus: ["Ruckus", "ruckusnetworks.com"],
+  aruba: ["HPE Aruba", "arubanetworks.com"],
+  dell: ["Dell Technologies", "dell.com", "dell"],
+  hpe: ["HPE", "hpe.com", "hewlettpackardenterprise"],
+  lenovo: ["Lenovo", "lenovo.com", "lenovo"],
+  juniper: ["Juniper Networks", "juniper.net", "junipernetworks"],
+  mikrotik: ["MikroTik", "mikrotik.com", "mikrotik"],
+  fortinet: ["Fortinet", "fortinet.com", "fortinet"],
+  sophos: ["Sophos", "sophos.com", "sophos"],
+  paloalto: ["Palo Alto Networks", "paloaltonetworks.com", "paloaltonetworks"],
+  netrack: ["NetRack", "netrackindia.com"],
+  rittal: ["Rittal", "rittal.com"],
+  schneider: ["Schneider Electric", "se.com", "schneiderelectric"],
+  apc: ["APC", "apc.com"],
+  eaton: ["Eaton", "eaton.com"],
+  vertiv: ["Vertiv", "vertiv.com"],
+  logitech: ["Logitech", "logitech.com", "logitech"],
+  poly: ["Poly", "poly.com", "poly"],
+  yealink: ["Yealink", "yealink.com"],
+  netapp: ["NetApp", "netapp.com", "netapp"],
+};
+
+const oemCategories = [
+  { title: "Cables – Telephone & Communication", group: "Cabling", icon: Cable, brands: ["delton", "polycab", "finolex"] },
+  { title: "Structured Cabling & Fibre Optic Networking", group: "Cabling", icon: Network, brands: ["molex", "commscope", "dlink"] },
+  { title: "CCTV Cameras & Surveillance", group: "Security", icon: Camera, brands: ["honeywell", "bosch", "hikvision"] },
+  { title: "Network Switches", group: "Networking", icon: Network, brands: ["cisco", "ruckus", "aruba"] },
+  { title: "Servers", group: "Data centre", icon: Server, brands: ["dell", "hpe", "lenovo"] },
+  { title: "Routers", group: "Networking", icon: Router, brands: ["cisco", "juniper", "mikrotik"] },
+  { title: "Firewalls & Network Security", group: "Security", icon: ShieldCheck, brands: ["fortinet", "sophos", "paloalto"] },
+  { title: "Network Racks", group: "Data centre", icon: Server, brands: ["netrack", "rittal", "schneider"] },
+  { title: "UPS & Power Backup", group: "Data centre", icon: BatteryCharging, brands: ["apc", "eaton", "vertiv"] },
+  { title: "Wireless Networking & Access Points", group: "Networking", icon: Wifi, brands: ["ruckus", "cisco", "aruba"] },
+  { title: "Video Conferencing & Collaboration", group: "Collaboration", icon: Video, brands: ["logitech", "poly", "yealink"] },
+  { title: "Enterprise Storage Solutions", group: "Data centre", icon: Database, brands: ["dell", "hpe", "netapp"] },
+];
+
+function ManufacturerMark({ brand }) {
+  const [name, domain, slug] = manufacturers[brand];
+  const [attempt, setAttempt] = useState(0);
+  const sources = [
+    ...(slug ? [`https://cdn.simpleicons.org/${slug}`] : []),
+    `https://www.google.com/s2/favicons?domain=${domain}&sz=128`,
+  ];
+  return (
+    <li className="oem-brand" data-fallback={attempt >= sources.length}>
+      <div className="oem-mark">
+        {attempt < sources.length && <img src={sources[attempt]} alt="" loading="lazy" width="72" height="44" onError={() => setAttempt((current) => current + 1)} />}
+        {attempt >= sources.length && <span className="oem-mark-fallback" aria-hidden="true">{name}</span>}
+      </div>
+      <span className="oem-brand-name">{name}</span>
+    </li>
+  );
+}
 
 const clients = [
   { name: "ISTRAC", logo: "/images/clients/isro.svg", logoAlt: "ISRO logo", group: "ISRO" },
@@ -107,7 +194,8 @@ function Reveal({ children, className = "", delay = 0 }) {
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (!node || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    node.classList.add("reveal-ready");
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -161,13 +249,15 @@ function Header() {
     <header className={`site-header ${scrolled || menuOpen ? "is-scrolled" : ""}`}>
       <div className="container-wide header-inner">
         <Logo />
+        <a className="quick-call" href="tel:+916362577247" aria-label="Call Bitscraft sales"><Phone size={19} /></a>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#about">About</a>
           <a href="#services">Solutions</a>
           <a href="#approach">Our approach</a>
           <a href="#clients">Clients</a>
+          <a href="#oems">OEMs</a>
         </nav>
-        <a className="header-cta" href="#contact">Let&apos;s talk <ArrowUpRight size={16} strokeWidth={2} /></a>
+        <a className="header-cta" href="#contact">Get a quote <ArrowUpRight size={16} strokeWidth={2} /></a>
         <button
           className="menu-button"
           type="button"
@@ -179,11 +269,12 @@ function Header() {
           {menuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
-      <nav id="mobile-menu" className={`mobile-nav ${menuOpen ? "mobile-nav-open" : ""}`} aria-label="Mobile navigation">
+      <nav id="mobile-menu" inert={!menuOpen} className={`mobile-nav ${menuOpen ? "mobile-nav-open" : ""}`} aria-label="Mobile navigation">
         <a href="#about" onClick={close}>About <ArrowUpRight size={18} /></a>
         <a href="#services" onClick={close}>Solutions <ArrowUpRight size={18} /></a>
         <a href="#approach" onClick={close}>Our approach <ArrowUpRight size={18} /></a>
         <a href="#clients" onClick={close}>Clients <ArrowUpRight size={18} /></a>
+        <a href="#oems" onClick={close}>OEMs <ArrowUpRight size={18} /></a>
         <a href="#contact" onClick={close}>Contact <ArrowUpRight size={18} /></a>
       </nav>
     </header>
@@ -194,40 +285,143 @@ function Eyebrow({ children, light = false }) {
   return <p className={`eyebrow ${light ? "eyebrow-light" : ""}`}><span className="eyebrow-line" />{children}</p>;
 }
 
+const highlights = [featuredServices[1], featuredServices[2], featuredServices[0]];
+
+function Hero() {
+  const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(motion.matches);
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (paused || reducedMotion) return;
+    const timer = window.setTimeout(() => setSlide((slide + 1) % highlights.length), 1500);
+    return () => window.clearTimeout(timer);
+  }, [slide, paused, reducedMotion]);
+
+  const current = highlights[slide];
+  return (
+    <section className="hero" aria-labelledby="hero-title">
+      {highlights.map((item, index) => (
+        <img className="hero-image" key={item.title} src={item.image} alt=""
+          data-active={index === slide} fetchPriority={index === 0 ? "high" : "auto"} />
+      ))}
+      <div className="hero-overlay" />
+      <div className="container-wide hero-content">
+        <div className="hero-copy">
+          <div className="hero-kicker"><span className="pulse-dot" /> NETWORK INFRASTRUCTURE · BENGALURU</div>
+          <h1 id="hero-title">Enterprise networks.<br /><em>Built on site.</em></h1>
+          <p>We design, install and support the cabling, switches, servers and security systems that keep your sites connected.</p>
+          <div className="hero-actions">
+            <a href="#contact" className="button button-primary">Get a quote <ArrowUpRight size={18} /></a>
+            <a href="#services" className="button button-ghost">Explore services <ArrowDownRight size={18} /></a>
+          </div>
+        </div>
+        <div className="highlights" role="group" aria-label="Featured services">
+          <a aria-live={paused || reducedMotion ? "polite" : "off"} href={"#service-" + current.number}>{current.title} <ArrowUpRight size={17} /></a>
+          {!reducedMotion && (
+            <button type="button" aria-label={paused ? "Resume slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
+          )}
+          <button type="button" aria-label="Previous service" onClick={() => setSlide((slide + highlights.length - 1) % highlights.length)}><ArrowLeft size={19} /></button>
+          <button type="button" aria-label="Next service" onClick={() => setSlide((slide + 1) % highlights.length)}><ArrowRight size={19} /></button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EnquiryLink({ title }) {
+  const subject = encodeURIComponent("Quote request – " + title);
+  const body = encodeURIComponent("Hello Bitscraft,\n\nPlease quote for " + title + ".\n\nSite location: \nRequirements and quantities: \nTarget date: \nContact number: ");
+  return <a className="enquiry" aria-label={"Email for a quote on " + title} href={"mailto:sales@bitscraft.com?subject=" + subject + "&body=" + body}>Request a quote <ArrowUpRight size={16} /></a>;
+}
+
+function ClientStrip() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="client-strip" data-paused={paused}>
+      <div className="client-window">
+        <div className="client-belt">
+          {[0, 1].map((copy) => (
+            <ul className="client-list" key={copy} aria-hidden={copy === 1}>
+              {clients.map((client) => (
+                <li key={client.name}>
+                  {client.logo && <img src={client.logo} alt={client.group || ""} loading="lazy" />}
+                  <span>{client.name}{client.subtitle && <small>{client.subtitle}</small>}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+      <button type="button" className="motion-toggle" onClick={() => setPaused(!paused)}>
+        {paused ? <Play size={15} /> : <Pause size={15} />}
+        {paused ? "Resume" : "Pause"}
+      </button>
+    </div>
+  );
+}
+
+const branches = [
+  [Cable, 40, 32, "M180 100H142L74 32H40"],
+  [Wifi, 24, 100, "M180 100H24"],
+  [ShieldCheck, 40, 168, "M180 100H142L74 168H40"],
+  [Server, 320, 32, "M180 100H218L286 32H320"],
+  [Camera, 336, 100, "M180 100H336"],
+  [Database, 320, 168, "M180 100H218L286 168H320"],
+];
+
+function NetworkDiagram() {
+  return (
+    <svg className="network-diagram" viewBox="0 0 360 200" aria-hidden="true" fill="none">
+      {branches.map(([Icon, x, y, path], index) => (
+        <g key={path}>
+          <path d={path} stroke="#526366" />
+          <path className="signal" pathLength="100" d={path} stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ animationDelay: index * 0.42 + "s" }} />
+          <circle cx={x} cy={y} r="22" fill="#142730" stroke="#485b61" />
+          <Icon x={x - 10} y={y - 10} size={20} strokeWidth={1.5} />
+        </g>
+      ))}
+      <circle cx="180" cy="100" r="42" stroke="currentColor" opacity=".3" />
+      <circle cx="180" cy="100" r="34" fill="#08161b" stroke="currentColor" />
+      <image href="/images/bitscraft-symbol.svg" x="155" y="84" width="50" height="32" />
+    </svg>
+  );
+}
+
+const filters = ["All", ...new Set(oemCategories.map(({ group }) => group))];
+
 export default function Home() {
+  const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const matches = oemCategories.filter(({ title, group, brands }) =>
+    (filter === "All" || filter === group) &&
+    [title, group, ...brands.map((key) => manufacturers[key][0])].some((label) => label.toLowerCase().includes(query))
+  );
   return (
     <main id="top">
       <Header />
 
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-image" role="img" aria-label="Modern network infrastructure and server racks" />
-        <div className="hero-overlay" />
-        <div className="hero-grid" aria-hidden="true" />
-        <div className="container-wide hero-content">
-          <div className="hero-copy">
-            <div className="hero-kicker"><span className="pulse-dot" /> IT INFRASTRUCTURE & SECURITY SOLUTIONS</div>
-            <h1 id="hero-title">Infrastructure<br />that moves<br /><em>you forward.</em></h1>
-            <p>Connecting people, places, and possibilities through dependable technology built for the real world.</p>
-            <div className="hero-actions">
-              <a href="#services" className="button button-primary">Explore solutions <ArrowUpRight size={18} /></a>
-              <a href="#contact" className="button button-ghost">Start a conversation <ArrowRight size={18} /></a>
-            </div>
-          </div>
-          <div className="hero-side-note" aria-hidden="true"><span>BUILT WITH PURPOSE</span><span className="hero-side-line" /> <span>01 / 04</span></div>
-        </div>
-        <a className="hero-scroll" href="#about" aria-label="Scroll to about section"><span>SCROLL TO EXPLORE</span><ArrowDownRight size={18} /></a>
-        <div className="hero-index" aria-hidden="true">BC / 001</div>
-      </section>
+      <Hero />
 
       <section id="about" className="about-section section-pad">
         <div className="container-wide about-grid">
           <Reveal className="about-left">
             <Eyebrow>WHO WE ARE</Eyebrow>
-            <h2>Built on trust.<br /><span>Engineered for what&apos;s next.</span></h2>
+            <h2>One team from<br /><span>design to support.</span></h2>
           </Reveal>
           <Reveal className="about-right" delay={100}>
-            <p className="lead">BITSCRAFT brings clarity and confidence to complex infrastructure projects.</p>
-            <p>From structured cabling to intelligent security and business communications, we plan, install, and support systems that work together beautifully. Our team focuses on reliable delivery, thoughtful detail, and solutions made to grow with you.</p>
+            <p className="lead">Opening a new office or upgrading a live network?</p>
+            <p>We map your site, plan cable routes and select equipment around the devices you use. The same team installs and configures the network, connects cameras and phones, and provides on-site support after handover.</p>
             <a href="#approach" className="text-link">Discover our approach <ArrowUpRight size={17} /></a>
           </Reveal>
         </div>
@@ -242,7 +436,7 @@ export default function Home() {
         <div className="container-wide">
           <Reveal className="section-heading services-heading">
             <div><Eyebrow light>WHAT WE DO</Eyebrow><h2>Every connection<br /><em>counts.</em></h2></div>
-            <p>Six essential disciplines. One dependable partner for the infrastructure that keeps your organisation moving.</p>
+            <p>Choose a service to request a quote, or send us your full project brief for a combined proposal.</p>
           </Reveal>
           <div className="services-grid">
             {services.map((service, index) => {
@@ -250,12 +444,13 @@ export default function Home() {
               return (
                 <Reveal key={service.number} delay={index * 70}>
                   <article className="service-card">
-                    <div className="service-top"><span>{service.number} / 06</span><ArrowUpRight size={19} /></div>
+                    <div className="service-top"><span>{service.number} / {serviceCount}</span></div>
                     <div className="service-icon"><Icon size={31} strokeWidth={1.5} /></div>
                     <h3>{service.title}</h3>
                     <p className="service-detail">{service.detail}</p>
                     <p className="service-description">{service.description}</p>
                     <div className="service-tags">{service.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                    <EnquiryLink title={service.title} />
                   </article>
                 </Reveal>
               );
@@ -266,30 +461,31 @@ export default function Home() {
               const Icon = service.icon;
               return (
                 <Reveal key={service.number} delay={index * 100}>
-                  <article className="feature-card">
+                  <article className="feature-card" id={"service-" + service.number}>
                     <div className="feature-image-wrap"><img src={service.image} alt={service.alt} loading="lazy" /></div>
                     <div className="feature-content">
-                      <div className="service-top"><span>{service.number} / 06</span><Icon size={23} strokeWidth={1.5} /></div>
+                      <div className="service-top"><span>{service.number} / {serviceCount}</span><Icon size={23} strokeWidth={1.5} /></div>
                       <h3>{service.title}</h3>
                       <p className="feature-detail">{service.detail}</p>
                       <p className="feature-description">{service.description}</p>
                       <div className="service-tags">{service.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                      <EnquiryLink title={service.title} />
                     </div>
                   </article>
                 </Reveal>
               );
             })}
           </div>
+          <a className="oem-jump" href="#oems">Solutions sourced from OEMs <ArrowDownRight size={19} /></a>
         </div>
       </section>
 
-      <section className="statement-section">
-        <div className="container-wide statement-inner">
-          <Reveal><span className="statement-symbol"><Network size={31} strokeWidth={1.4} /></span></Reveal>
-          <Reveal delay={80}><p>Great infrastructure is felt in <em>everything</em> it makes possible.</p></Reveal>
-          <Reveal delay={160}><a href="#contact" aria-label="Contact BITSCRAFT"><ArrowUpRight size={27} /></a></Reveal>
+      <div className="statement-section">
+        <div className="container-wide brief">
+          <p>Have a bill of quantities?</p>
+          <a href="mailto:sales@bitscraft.com?subject=Quotation%20for%20attached%20BOQ">Email your BOQ for a quote <ArrowUpRight size={20} /></a>
         </div>
-      </section>
+      </div>
 
       <section id="approach" className="approach-section section-pad">
         <div className="container-wide approach-layout">
@@ -302,7 +498,7 @@ export default function Home() {
           <div className="steps">
             {steps.map((step, index) => (
               <Reveal key={step.number} delay={index * 70}>
-                <div className="step-row"><span className="step-number">{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p></div><ChevronRight size={20} /></div>
+                <div className="step-row"><span className="step-number">{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></div>
               </Reveal>
             ))}
           </div>
@@ -311,24 +507,43 @@ export default function Home() {
 
       <section id="clients" className="clients-section section-pad">
         <div className="container-wide">
-          <Reveal className="clients-top"><div><Eyebrow light>PEOPLE WE WORK WITH</Eyebrow><h2>Trusted across<br /><em>ambitious teams.</em></h2></div><p>Supporting organisations where dependable infrastructure matters every day.</p></Reveal>
-          <div className="client-marquee" aria-label="BITSCRAFT clients">
-            <div className="client-track">
-              {[0, 1].map((copy) => (
-                <div className="client-set" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
-                  {clients.map((client) => (
-                    <div className="client-card" key={`${copy}-${client.name}`}>
-                      <div className="client-logo-area">
-                        {client.logo ? <img src={client.logo} alt={copy === 1 ? "" : client.logoAlt} loading="lazy" /> : <span className="client-wordmark">{client.name}</span>}
-                      </div>
-                      <div className="client-caption"><span>{client.name}</span>{client.group || client.subtitle ? <small>{client.group || client.subtitle}</small> : null}</div>
-                    </div>
-                  ))}
-                </div>
+          <Reveal className="clients-top"><div><Eyebrow light>PEOPLE WE WORK WITH</Eyebrow><h2>Our <em>clients.</em></h2></div><p>We support organisations in aerospace, healthcare, education, energy and engineering.</p></Reveal>
+          <ClientStrip />
+
+        </div>
+      </section>
+
+      <section id="oems" className="oem-section section-pad" aria-labelledby="oem-title">
+        <div className="container-wide">
+          <Reveal className="section-heading oem-heading">
+            <div><Eyebrow light>OUR TECHNOLOGY ECOSYSTEM</Eyebrow><h2 id="oem-title">Solutions sourced<br /> from <em>leading OEMs.</em></h2>
+              <p>Explore {Object.keys(manufacturers).length} manufacturers across {oemCategories.length} equipment categories.</p>
+            </div>
+            <NetworkDiagram />
+          </Reveal>
+          <div className="oem-tools">
+            <div className="oem-filters" role="group" aria-label="Filter equipment">
+              {filters.map((name) => (
+                <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>
               ))}
             </div>
+            <div className="brand-search">
+            <label><Search size={20} /><input type="search" value={search} aria-label="Search brands and equipment" placeholder="Search Cisco, servers, CCTV…" onChange={(event) => setSearch(event.target.value)} /></label>
+            <span className="sr-only" role="status">{matches.length} {matches.length === 1 ? "category" : "categories"}</span>
           </div>
-          <Reveal className="clients-footnote">Client names supplied by BITSCRAFT. Logos shown where a matching public mark could be verified.</Reveal>
+          </div>
+          {!matches.length && <p>No matches. <button className="reset-search" onClick={() => { setSearch(""); setFilter("All"); }}>Show all brands</button> or <a href="#contact">ask our team</a>.</p>}
+          <div className="oem-grid" key={filter}>
+            {matches.map(({ title, icon: Icon, brands }, index) => (
+              <Reveal key={title} delay={(index % 3) * 70}>
+                <article className="oem-card">
+                  <div className="oem-card-heading"><Icon size={26} strokeWidth={1.5} /><h3>{title}</h3></div>
+                  <ul className="oem-brands">{brands.map((brand) => <ManufacturerMark key={brand} brand={brand} />)}</ul>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <p className="oem-note">OEM selection is based on project requirements, technical suitability and availability. Manufacturer marks identify sourcing options and do not imply formal partnership or authorization.</p>
         </div>
       </section>
 
@@ -336,9 +551,9 @@ export default function Home() {
         <div className="container-wide contact-layout">
           <Reveal className="contact-main">
             <Eyebrow>LET&apos;S BUILD BETTER</Eyebrow>
-            <h2>Ready for a stronger<br /><em>foundation?</em></h2>
-            <p>Tell us what you&apos;re planning. We&apos;ll help you find a practical way forward.</p>
-            <a className="button button-dark" href="mailto:sales@bitscraft.com?subject=Project%20enquiry%20for%20BITSCRAFT">Start your project <ArrowUpRight size={19} /></a>
+            <h2>Tell us about<br /><em>your project.</em></h2>
+            <p>Share your site location, equipment list and timeline. We’ll help you plan the work and prepare a quote.</p>
+            <a className="button button-dark" href="mailto:sales@bitscraft.com?subject=Project%20enquiry%20for%20BITSCRAFT">Email sales <ArrowUpRight size={19} /></a>
           </Reveal>
           <Reveal className="contact-details" delay={120}>
             <div className="contact-detail"><Mail size={19} /><div><span>EMAIL US</span><a href="mailto:sales@bitscraft.com">sales@bitscraft.com</a></div></div>
