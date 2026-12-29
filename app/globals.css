@@ -243,7 +243,7 @@ section[id]{scroll-margin-top:76px}
 .client-list{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 .client-list li{background:var(--cream);min-height:128px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#172a32;text-align:center;font-weight:800;font-size:20px;line-height:1.14;padding:14px}
 .client-list img{height:52px;width:104px;object-fit:contain}
-.client-list img+span,.client-list small{display:block;font-size:14px}
+.client-list .client-mark+span,.client-list small{display:block;font-size:14px}
 .client-list small{font-size:12px;color:#4b6063;margin-top:6px;font-weight:500}
 .brand-search{margin-bottom:24px;color:#bfcbcb;font-size:14px}
 .brand-search label{width:min(100%,460px);padding:0 15px;border:1px solid #536267;background:#08161b}
@@ -349,4 +349,42 @@ section[id]{scroll-margin-top:76px}
  .client-belt li{width:auto;transition:none}
  .client-belt .client-list[aria-hidden=true],.motion-toggle,.signal{display:none}
  .client-belt li:hover{transform:none}
+}
+
+/* Keep the supplied artwork intact while balancing crest and wordmark sizes. */
+.client-belt .client-list li{background:#fff}
+.client-mark{display:grid;place-items:center;width:100%;height:66px;overflow:hidden}
+.client-mark[data-mark] img{height:100%;width:100%;max-height:66px}
+.client-mark[data-mark="kpcl"] img{transform:scale(1.32)}
+.client-mark[data-mark="syngene"] img{transform:scale(2.25)}
+.client-mark[data-mark="omega"] img{transform:scale(2.2)}
+@media(max-width:760px){.client-mark{height:58px}.client-mark[data-mark] img{max-height:58px}}
+@media(prefers-reduced-motion:reduce) and (max-width:380px){.client-mark[data-mark="syngene"] img{transform:scale(1.9)}}
+
+.client-mark[data-mark="wipro"] img{transform:scale(1.85)}
+@media(max-width:380px){.client-mark[data-mark="wipro"] img{transform:scale(1.7)}}
+
+/* Each belt repeats a complete set so the loop has no gap. */
+.oem-window{display:grid;gap:14px;overflow:hidden;padding-block:5px;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.oem-belt{display:flex;width:max-content;animation:client-scroll 60s linear infinite}
+.oem-belt:nth-child(2){animation-direction:reverse}
+.oem-set{display:flex;gap:14px;padding-right:14px}
+.oem-set .oem-card{width:clamp(350px,31vw,460px);height:auto}
+.oem-set .oem-card-heading{min-height:54px}
+.oem-set .oem-brands{min-height:118px}
+.oem-strip[data-paused=true] .oem-belt{animation-play-state:paused}
+@media(hover:hover){.oem-window:hover .oem-belt{animation-play-state:paused}}
+@media(max-width:760px){
+ .oem-window{margin-inline:-20px;mask-image:none}
+ .oem-set .oem-card{width:min(86vw,380px);padding:16px;gap:14px}
+ .oem-set .oem-card-heading h3{font-size:17px}
+ .oem-set .oem-card-heading{min-height:64px}
+ .oem-set .oem-mark{height:70px}
+}
+@media(prefers-reduced-motion:reduce){
+ .oem-window{mask-image:none;margin:0;grid-template-columns:minmax(0,1fr)}
+ .oem-belt{width:100%;display:block}
+ .oem-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));padding:0}
+ .oem-set[aria-hidden=true]{display:none}
+ .oem-set .oem-card{width:100%}
 }

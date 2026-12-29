@@ -174,11 +174,12 @@ const clients = [
   { name: "URSC", logo: "/images/clients/isro.svg", logoAlt: "ISRO logo", group: "ISRO" },
   { name: "HSFC", logo: "/images/clients/hsfc.png", logoAlt: "HSFC ISRO logo", group: "ISRO" },
   { name: "BEL", logo: "/images/clients/bel.jpg", logoAlt: "Bharat Electronics logo" },
-  { name: "Syngene" },
-  { name: "OMEGA Healthcare" },
-  { name: "KPA", subtitle: "Karnataka Police Academy" },
+  { name: "Wipro", logo: "/images/clients/wipro.png", mark: "wipro" },
+  { name: "Syngene", logo: "/images/clients/syngene.png", mark: "syngene" },
+  { name: "OMEGA Healthcare", logo: "/images/clients/omega.png", mark: "omega" },
+  { name: "KPA", logo: "/images/clients/kpa.jpg", mark: "kpa", subtitle: "Karnataka Police Academy" },
   { name: "L&T", logo: "/images/clients/lt.svg", logoAlt: "Larsen & Toubro logo" },
-  { name: "KPCL", subtitle: "Karnataka Power Corporation Limited" },
+  { name: "KPCL", logo: "/images/clients/kpcl.png", mark: "kpcl", subtitle: "Karnataka Power Corporation Limited" },
   { name: "GITAM College" },
 ];
 
@@ -344,6 +345,46 @@ function EnquiryLink({ title }) {
   return <a className="enquiry" aria-label={"Email for a quote on " + title} href={"mailto:sales@bitscraft.com?subject=" + subject + "&body=" + body}>Request a quote <ArrowUpRight size={16} /></a>;
 }
 
+function OemCard({ category: { title, icon: Icon, brands } }) {
+  return (
+    <article className="oem-card">
+      <div className="oem-card-heading">
+        <Icon size={26} strokeWidth={1.5} />
+        <h3>{title}</h3>
+      </div>
+      <ul className="oem-brands">
+        {brands.map((brand) => <ManufacturerMark key={brand} brand={brand} />)}
+      </ul>
+    </article>
+  );
+}
+
+const midpoint = Math.ceil(oemCategories.length / 2);
+const oemRows = [oemCategories.slice(0, midpoint), oemCategories.slice(midpoint)];
+
+function OemStrip() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="oem-strip" data-paused={paused}>
+      <div className="oem-window">
+        {oemRows.map((row, index) => (
+          <div className="oem-belt" key={index}>
+            {[0, 1].map((copy) => (
+              <div className="oem-set" key={copy} aria-hidden={copy === 1}>
+                {row.map((category) => <OemCard key={category.title} category={category} />)}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <button type="button" className="motion-toggle" onClick={() => setPaused(!paused)}>
+        {paused ? <Play size={15} /> : <Pause size={15} />}
+        {paused ? "Resume" : "Pause"} OEMs
+      </button>
+    </div>
+  );
+}
+
 function ClientStrip() {
   const [paused, setPaused] = useState(false);
   return (
@@ -354,7 +395,11 @@ function ClientStrip() {
             <ul className="client-list" key={copy} aria-hidden={copy === 1}>
               {clients.map((client) => (
                 <li key={client.name}>
-                  {client.logo && <img src={client.logo} alt={client.group || ""} loading="lazy" />}
+                  {client.logo && (
+                    <div className="client-mark" data-mark={client.mark}>
+                      <img src={client.logo} alt={client.group || ""} loading="lazy" />
+                    </div>
+                  )}
                   <span>{client.name}{client.subtitle && <small>{client.subtitle}</small>}</span>
                 </li>
               ))}
@@ -533,16 +578,13 @@ export default function Home() {
           </div>
           </div>
           {!matches.length && <p>No matches. <button className="reset-search" onClick={() => { setSearch(""); setFilter("All"); }}>Show all brands</button> or <a href="#contact">ask our team</a>.</p>}
-          <div className="oem-grid" key={filter}>
-            {matches.map(({ title, icon: Icon, brands }, index) => (
-              <Reveal key={title} delay={(index % 3) * 70}>
-                <article className="oem-card">
-                  <div className="oem-card-heading"><Icon size={26} strokeWidth={1.5} /><h3>{title}</h3></div>
-                  <ul className="oem-brands">{brands.map((brand) => <ManufacturerMark key={brand} brand={brand} />)}</ul>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          {filter === "All" && !query ? (
+            <OemStrip />
+          ) : (
+            <div className="oem-grid">
+              {matches.map((category) => <OemCard key={category.title} category={category} />)}
+            </div>
+          )}
           <p className="oem-note">OEM selection is based on project requirements, technical suitability and availability. Manufacturer marks identify sourcing options and do not imply formal partnership or authorization.</p>
         </div>
       </section>
